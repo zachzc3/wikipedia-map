@@ -60,7 +60,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 <section class="card"><h2>Continents of Wikipedia</h2><p class="sub">The biggest communities, named after their three most important articles. Tap one to fly there.</p><div id="comms" class="grid2"></div></section>
 <section class="card" id="about"></section>
 </main>
-<footer>Links from the English Wikipedia database dump (December 2026, CC BY-SA). Importance is Wikidata PageRank from <a href="https://github.com/athalhammer/danker">danker</a> (CC BY-SA 3.0, A. Thalhammer). Layout: DrL; communities: Leiden (python-igraph). Companion site: <a href="https://zachzc3.github.io/celebs-like-us/#wikimap">Celebrities Are Just Like Us</a> places its 13,000 famous people on this map.</footer>
+<footer>Links from the English Wikipedia database dump (December 2026, CC BY-SA). Importance is Wikidata PageRank from <a href="https://github.com/athalhammer/danker">danker</a> (CC BY-SA 3.0, A. Thalhammer). Layout: DrL per continent, continents arranged by their links; communities: Leiden (python-igraph). Companion site: <a href="https://zachzc3.github.io/celebs-like-us/#wikimap">Celebrities Are Just Like Us</a> places its 13,000 famous people on this map.</footer>
 <script src="map.js"></script>
 <script>
 "use strict";
@@ -104,7 +104,7 @@ function init(){
   $('#about').innerHTML=`<h2>How it's made</h2><div class="tiles"><div class="tile"><b>${fmt(D.on.length)}</b><span>articles on the map</span></div><div class="tile"><b>${fmt(nComm)}</b><span>communities</span></div><div class="tile"><b>${fmt(iso)}</b><span>articles with no links to the rest (left off)</span></div></div>
    <ul><li><b>Which articles:</b> the 200,000 English Wikipedia articles with the highest PageRank across all Wikipedias (from the danker project), plus the 13,000 famous people from <a href="https://zachzc3.github.io/celebs-like-us/">Celebrities Are Just Like Us</a>.</li>
    <li><b>Links:</b> every link between two of those articles, from the English Wikipedia database dump of December 2026. Two articles that link to each other count double. Redirects and links in templates and navigation boxes are counted as Wikipedia records them.</li>
-   <li><b>Layout:</b> the DrL force-directed algorithm, which pulls linked articles together and pushes everything else apart.</li>
+   <li><b>Layout:</b> each continent is laid out on its own with the DrL force-directed algorithm, which pulls linked articles together and pushes everything else apart. Then the continents themselves are arranged so the ones that link to each other most sit side by side.</li>
    <li><b>Colors:</b> communities from the Leiden algorithm, which finds groups of articles that link to each other far more than to the rest.</li>
    <li><b>Dot size:</b> PageRank, so the most-linked-to articles are biggest.</li></ul>
    <p class="note">Inspired by the "map of Wikipedia" videos. Everything is computed ahead of time; the page just draws it.</p>`;

@@ -6,7 +6,7 @@ Live: https://zachzc3.github.io/wikipedia-map/
 
 - **Articles:** the top English Wikipedia articles by Wikidata PageRank ([danker](https://github.com/athalhammer/danker), CC BY-SA 3.0, A. Thalhammer), plus the ~13,000 people from [Celebrities Are Just Like Us](https://zachzc3.github.io/celebs-like-us/). Citation and catalog pages (archives, identifiers, time zones, library catalogs) are left out.
 - **Links:** every link between those articles from the English Wikipedia database dump (December 2026; `page`, `linktarget`, `pagelinks` tables). Mutual links count double.
-- **Layout:** DrL force-directed layout (python-igraph) on each article's 20 strongest links. One-way links *into* the ~640 most-linked hubs (countries, big newspapers) are ignored for layout, so hubs sit by what they themselves link to.
+- **Layout:** two steps (`scripts/layout3.py`). Each community is laid out on its own with DrL (python-igraph) on its articles' 20 strongest links, then the 60 communities are packed together so strongly linked ones touch. One-way links *into* the ~640 most-linked hubs (countries, big newspapers) are ignored, so hubs sit by what they themselves link to.
 - **Colors:** Leiden communities (modularity), named after their most central articles.
 - **Dot size:** PageRank.
 
