@@ -100,5 +100,20 @@ function View(can,D,o={}){
   can.addEventListener('pointerleave',()=>o.onHover&&o.onHover(null));
   V.draw();
 }
-window.WikiMap={load,View,PAL,ccol};
+// switchLayout(D, name, wrap, btn): load and apply a layout, with a "Loading layout…" spinner over the map (shown if it takes >120 ms)
+// and the pressed button marked busy. Clicks while a layout is loading are ignored. Resolves true when the layout changed.
+let cssDone = false;
+function busyCss(){if(cssDone)return;cssDone=true;const st=document.createElement('style');
+  st.textContent='.wm-busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;background:rgba(12,15,22,.88);color:#fff;padding:10px 16px;border-radius:10px;font:14px system-ui,sans-serif;pointer-events:none;z-index:4;box-shadow:0 4px 16px rgba(0,0,0,.4)}.wm-busy i{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:wmspin .8s linear infinite}@keyframes wmspin{to{transform:rotate(360deg)}}[aria-busy=true]{cursor:progress!important;opacity:.7}@media (prefers-reduced-motion:reduce){.wm-busy i{animation-duration:2.4s}}';
+  document.head.appendChild(st)}
+async function switchLayout(D,name,wrap,btn){
+  if(D.busy||name===D.layout)return false;
+  busyCss();D.busy=true;if(btn)btn.setAttribute('aria-busy','true');
+  let el=null;const show=msg=>{if(!el){el=document.createElement('div');el.className='wm-busy';el.setAttribute('role','status');wrap.appendChild(el)}el.innerHTML=msg};
+  const t=setTimeout(()=>show('<i></i>Loading layout…'),120);
+  try{await D.setLayout(name);return true}
+  catch(e){clearTimeout(t);show('Could not load that layout. Check your connection and try again.');await new Promise(r=>setTimeout(r,2500));return false}
+  finally{clearTimeout(t);if(el)el.remove();D.busy=false;if(btn)btn.removeAttribute('aria-busy')}
+}
+window.WikiMap={load,View,PAL,ccol,switchLayout};
 })();

@@ -63,7 +63,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 <section class="card" id="about"></section>
 </main>
 <footer>Links from the English Wikipedia database dump (December 2026, CC BY-SA). Importance is Wikidata PageRank from <a href="https://github.com/athalhammer/danker">danker</a> (CC BY-SA 3.0, A. Thalhammer). Layout: DrL per continent, continents arranged by their links; communities: Leiden (python-igraph). Companion site: <a href="https://zachzc3.github.io/celebs-like-us/#wikimap">Celebrities Are Just Like Us</a> places its 13,000 famous people on this map.</footer>
-<script src="map.js?v=2"></script>
+<script src="map.js?v=3"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>n.toLocaleString('en-US');
@@ -112,8 +112,9 @@ function init(){
    <li><b>Connected layout</b> (the toggle above the map): one more pass of DrL over the whole map at once, starting from the continents. Continents blend into each other along the articles that bridge them. Its dots are sized by how many of the other articles link to each one.</li></ul>
    <p class="note">Inspired by the "map of Wikipedia" videos. Everything is computed ahead of time; the page just draws it.</p>`;
   $('#status').textContent=`${fmt(D.on.length)} articles`;
-  $('#lay').onclick=async e=>{const b=e.target.closest('[data-l]');if(!b||b.dataset.l===D.layout)return;$('#status').textContent='Loading layout…';
-    await D.setLayout(b.dataset.l);$('#lay').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#status').textContent=`${fmt(D.on.length)} articles`;
+  $('#lay').onclick=async e=>{const b=e.target.closest('[data-l]');if(!b)return;
+    if(!await WikiMap.switchLayout(D,b.dataset.l,$('#wrap'),b))return;
+    $('#lay').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
     if(SEL!=null)V.focus(SEL,V.k/V.k0);else V.draw()};
   const m=location.hash.match(/^#(Q\d+)$/);if(m&&D.qi.has(m[1]))select(D.qi.get(m[1]),true);
 }
