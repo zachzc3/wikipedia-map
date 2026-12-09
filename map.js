@@ -1,29 +1,41 @@
 /* Wikipedia map renderer.
    more opts: boost(i) -> radius multiplier, labelList (indexes, least important first), labelBase (labels at full view), bg Used by this site and by other pages that want to place things on the map
    (e.g. Celebrities Are Just Like Us loads this file and its data, then draws its people on top).
-   WikiMap.load(base) -> data {n, x, y, comm, size, q, t, comms, qi (QID -> index)}
+   WikiMap.load(base) -> data {n, x, y, comm, size, q, t, comms, qi (QID -> index), setLayout('a'|'b')}
    new WikiMap.View(canvas, data, opts) -> view with .draw(), .fly(x,y,k), .hit(sx,sy), .focus(i)
    opts: color(i) -> css, alpha(i) -> 0..1, overlay(ctx, view), onHover(i, sx, sy), onClick(i), labels(i) -> bool */
 (function(){
 const PAL=['#4e9bff','#ff5a5f','#2fd47f','#ffc233','#a27bff','#ff7ec7','#2ad3e6','#ff8f3f','#c9a06b','#b8e04a','#ff4f9a','#7d8cff','#9fbf5f','#ffa04d','#3fe0c8','#c89bff','#f2d24a','#5fd16b','#f56b9e','#59b6d8','#c08a6a','#4fd1b0','#ff86b3','#9a86ff'];
 const ccol=c=>c===65535?'#555':c<PAL.length?PAL[c]:`hsl(${(c*137.5)%360},55%,58%)`;
+// layouts: a = continents laid out one by one and packed (dots sized by PageRank);
+// b = whole-map pass seeded from a (dots sized by how many articles link in). D.setLayout('a'|'b') switches in place.
+const LAYOUTS={a:['xy.bin','size.bin'],b:['xy_b.bin','size_in.bin']};
 async function load(base){
   base=base.replace(/\/$/,'');
   const bin=async(f,T)=>new T(await (await fetch(`${base}/data/${f}`)).arrayBuffer());
   const [xy,comm,size,ids,comms]=await Promise.all([bin('xy.bin',Float32Array),bin('comm.bin',Uint16Array),bin('size.bin',Uint8Array),fetch(`${base}/data/ids.json`).then(r=>r.json()),fetch(`${base}/data/comms.json`).then(r=>r.json())]);
-  const n=comm.length,x=new Float32Array(n),y=new Float32Array(n);for(let i=0;i<n;i++){x[i]=xy[2*i];y[i]=xy[2*i+1]}
+  const n=comm.length,x=new Float32Array(n),y=new Float32Array(n);
   const qi=new Map();ids.q.forEach((q,i)=>qi.set(q,i));
-  const on=[];for(let i=0;i<n;i++)if(!isNaN(x[i]))on.push(i);
-  on.sort((a,b)=>size[a]-size[b]); // big ones drawn last
-  const cell=6,grid=new Map();for(const i of on){const k=Math.floor(x[i]/cell)*4096+Math.floor(y[i]/cell);(grid.get(k)||grid.set(k,[]).get(k)).push(i)}
-  const cen=comms.map((c,ci)=>c.top.length?[x[c.top[0]],y[c.top[0]]]:null);
-  // community centers: median of members is costly; use mean of members
-  const sx=new Float64Array(comms.length),sy=new Float64Array(comms.length),sn=new Float64Array(comms.length);
-  for(const i of on){const c=comm[i];if(c<comms.length){sx[c]+=x[i];sy[c]+=y[i];sn[c]++}}
-  comms.forEach((c,ci)=>{if(sn[ci])cen[ci]=[sx[ci]/sn[ci],sy[ci]/sn[ci]]});
-  return {base,n,x,y,comm,size,q:ids.q,t:ids.t,comms,qi,on,grid,cell,cen,ccol,
+  const on=[],cell=6,grid=new Map(),cen=comms.map(()=>null);
+  const cache={a:[xy,size.slice()]};
+  const index=(xy2,size2)=>{
+    for(let i=0;i<n;i++){x[i]=xy2[2*i];y[i]=xy2[2*i+1]}size.set(size2);
+    on.length=0;for(let i=0;i<n;i++)if(!isNaN(x[i]))on.push(i);
+    on.sort((a,b)=>size[a]-size[b]); // big ones drawn last
+    grid.clear();for(const i of on){const k=Math.floor(x[i]/cell)*4096+Math.floor(y[i]/cell);(grid.get(k)||grid.set(k,[]).get(k)).push(i)}
+    // continent centers: mean of members
+    const sx=new Float64Array(comms.length),sy=new Float64Array(comms.length),sn=new Float64Array(comms.length);
+    for(const i of on){const c=comm[i];if(c<comms.length){sx[c]+=x[i];sy[c]+=y[i];sn[c]++}}
+    comms.forEach((c,ci)=>{cen[ci]=sn[ci]?[sx[ci]/sn[ci],sy[ci]/sn[ci]]:null});
+  };
+  index(xy,size);
+  const D={base,n,x,y,comm,size,q:ids.q,t:ids.t,comms,qi,on,grid,cell,cen,ccol,layout:'a',
+    setLayout:async name=>{
+      if(!cache[name]){const [f1,f2]=LAYOUTS[name];cache[name]=await Promise.all([bin(f1,Float32Array),bin(f2,Uint8Array)])}
+      index(...cache[name]);D.layout=name},
     name:c=>comms[c]?comms[c].top.slice(0,3).map(i=>ids.t[i]).join(', '):'',
     nb:async i=>{const s=Math.floor(i/2000);const sh=await fetch(`${base}/data/nb/${s}.json`).then(r=>r.json());return sh[i-s*2000]||[[],[],0,0]}};
+  return D;
 }
 function View(can,D,o={}){
   const V=this;V.D=D;V.o=o;V.can=can;V.k0=1;V.k=1;V.cx=500;V.cy=500;V.W=0;V.H=0;
