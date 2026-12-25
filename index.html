@@ -22,8 +22,8 @@ h2{font-size:21px;margin:0 0 4px}h3{font-size:16px;margin:18px 0 8px}
 input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--axis);background:var(--surface);color:var(--ink);min-height:36px;width:300px;max-width:100%}
 button.ghost{font:inherit;border:1px solid var(--axis);background:none;color:var(--ink);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
 .seg{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}.seg button{font:inherit;border:0;background:none;color:var(--ink);padding:6px 12px;min-height:34px;cursor:pointer}.seg button+button{border-left:1px solid var(--axis)}.seg button.on{background:var(--ink);color:var(--surface)}
-#wrap{position:relative;height:min(80vh,860px);border-radius:12px;overflow:hidden;background:#0c0f16;touch-action:none}
-#can{width:100%;height:100%;display:block;cursor:grab}
+#wrap{position:relative;height:min(80vh,860px);border-radius:12px;overflow:hidden;background:#0c0f16;touch-action:pan-y}
+#can{touch-action:pan-y;width:100%;height:100%;display:block;cursor:grab}
 #tip{position:absolute;pointer-events:none;background:#fff;color:#191919;border-radius:8px;padding:6px 9px;font-size:13px;display:none;max-width:280px;box-shadow:0 2px 12px rgba(0,0,0,.3)}
 #zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 #zoom button{background:rgba(255,255,255,.9);color:#191919;border:0;border-radius:8px;width:36px;height:36px;font-size:18px;cursor:pointer}
@@ -74,7 +74,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 <section class="card" id="about"></section>
 </main>
 <footer>Links from the English Wikipedia database dump (December 2026, CC BY-SA). Importance is Wikidata PageRank from <a href="https://github.com/athalhammer/danker">danker</a> (CC BY-SA 3.0, A. Thalhammer). Layout: DrL per continent, continents arranged by their links; communities: Leiden (python-igraph). Companion site: <a href="https://zachzc3.github.io/celebs-like-us/#wikimap">Celebrities Are Just Like Us</a> places its 13,000 famous people on this map.</footer>
-<script src="map.js?v=3"></script>
+<script src="map.js?v=4"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>n.toLocaleString('en-US');
