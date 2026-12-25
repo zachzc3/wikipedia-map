@@ -87,15 +87,17 @@ function View(can,D,o={}){
     }
   };
   // interaction
-  const pts=new Map();let moved=0,pinch=null;
+  const pts=new Map();let moved=0,pinch=null,mid=null,from=null;
+  // Up or down swipes scroll the page, sideways drags move the map, two fingers do both.
+  for(const t of ['touchstart','touchmove'])can.addEventListener(t,e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
   can.addEventListener('wheel',e=>{e.preventDefault();const r=can.getBoundingClientRect();V.zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
-  can.addEventListener('pointerdown',e=>{can.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+  can.addEventListener('pointerdown',e=>{can.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;from=pts.size===1?[V.cx,V.cy]:null;if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);mid=[(a[0]+b[0])/2,(a[1]+b[1])/2]}});
   can.addEventListener('pointermove',e=>{const r=can.getBoundingClientRect();
     if(pts.has(e.pointerId)){const [px_,py_]=pts.get(e.pointerId);
-      if(pts.size===2){pts.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)V.zoom(d/pinch,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);pinch=d;moved+=5;return}
+      if(pts.size===2){pts.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(mid){V.cx-=(m[0]-mid[0])/V.k;V.cy-=(m[1]-mid[1])/V.k}mid=m;if(pinch)V.zoom(d/pinch,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);pinch=d;moved+=5;return}
       V.cx-=(e.clientX-px_)/V.k;V.cy-=(e.clientY-py_)/V.k;moved+=Math.abs(e.clientX-px_)+Math.abs(e.clientY-py_);pts.set(e.pointerId,[e.clientX,e.clientY]);V.draw();return}
     if(o.onHover)o.onHover(V.hit(e.clientX-r.left,e.clientY-r.top),e.clientX-r.left,e.clientY-r.top)});
-  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(moved<5&&e.type==='pointerup'&&o.onClick){const r=can.getBoundingClientRect();o.onClick(V.hit(e.clientX-r.left,e.clientY-r.top))}};
+  const up=e=>{if(e.type==='pointercancel'&&from){[V.cx,V.cy]=from;V.draw()}pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(moved<5&&e.type==='pointerup'&&o.onClick){const r=can.getBoundingClientRect();o.onClick(V.hit(e.clientX-r.left,e.clientY-r.top))}};
   can.addEventListener('pointerup',up);can.addEventListener('pointercancel',up);
   can.addEventListener('pointerleave',()=>o.onHover&&o.onHover(null));
   V.draw();
