@@ -30,7 +30,7 @@ button.ghost{font:inherit;border:1px solid var(--axis);background:none;color:var
 #sugg{position:absolute;z-index:5;background:var(--surface);border:1px solid var(--axis);border-radius:8px;margin-top:2px;width:300px;max-height:320px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.15)}
 #sugg button{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;color:var(--ink);padding:6px 10px;cursor:pointer}
 #sugg button:hover,#sugg button.on{background:var(--hl)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:10px}
 .cm{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--grid);background:none;color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
 .cm:hover{border-color:var(--axis)}
 .dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px}
@@ -41,6 +41,9 @@ button.ghost{font:inherit;border:1px solid var(--axis);background:none;color:var
 a{color:var(--blue)}
 footer{max-width:1200px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
 @media (max-width:560px){h1{font-size:27px}.card{padding:16px}#wrap{height:70vh}}
+/* iPhones zoom the page when a field under 16px gets focus */
+@media(pointer:coarse){input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=button],[type=submit]),select,textarea{font-size:16px!important}}
+.ctl>div,#sugg{max-width:100%}
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232340c4'/><text x='16' y='22.5' font-family='Arial,sans-serif' font-size='18' font-weight='800' text-anchor='middle' fill='%23fff'>Wm</text></svg>">
 <meta property="og:type" content="website">
@@ -62,7 +65,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 <main>
 <section class="card">
  <div class="ctl">
-  <div style="position:relative"><label>Find an article</label><input id="find" placeholder="e.g. Napoleon, Jazz, Photosynthesis" autocomplete="off"><div id="sugg" hidden></div></div>
+  <div style="position:relative"><label>Find an article</label><input id="find" placeholder="e.g. Napoleon, Jazz, Physics" autocomplete="off"><div id="sugg" hidden></div></div>
   <div><label>Layout</label><div class="seg" id="lay"><button data-l="a" class="on" title="Each continent laid out on its own; dot size = importance (PageRank)">Continents</button><button data-l="b" title="One pass over the whole map; dot size = how many articles link to it">Connected</button></div></div>
   <button class="ghost" id="reset">Reset view</button>
   <span class="note" id="status">Loading the map…</span>
