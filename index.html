@@ -60,7 +60,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 <header>
 <a href="https://zachzc3.github.io/" style="display:inline-block;padding:6px 0;font-size:14px;color:inherit;opacity:.8;text-decoration:none;">← All projects</a>
 <h1>Wikipedia, Mapped</h1>
-<p>The 200,000 most important English Wikipedia articles, each a dot. Articles that link to each other pull together, so the map sorts itself into continents: countries, wars, sports, music, science, religion. Colors are communities found from the links alone.</p>
+<details><summary style="cursor:pointer">How this map works</summary><p>The 200,000 most important English Wikipedia articles, each a dot. Articles that link to each other pull together, so the map sorts itself into continents: countries, wars, sports, music, science, religion. Colors are communities found from the links alone.</p></details>
 </header>
 <main>
 <section class="card">
@@ -77,6 +77,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 <section class="card" id="about"></section>
 </main>
 <footer>Links from the English Wikipedia database dump (December 2026, CC BY-SA). Importance is Wikidata PageRank from <a href="https://github.com/athalhammer/danker">danker</a> (CC BY-SA 3.0, A. Thalhammer). Layout: DrL per continent, continents arranged by their links; communities: Leiden (python-igraph). Companion site: <a href="https://zachzc3.github.io/celebs-like-us/#wikimap">Celebrities Are Just Like Us</a> places its 13,000 famous people on this map.</footer>
+<script src="routes.js"></script>
 <script src="map.js?v=4"></script>
 <script>
 "use strict";
@@ -85,6 +86,7 @@ let D,V,SEL=null,COM=null,NB=null;
 WikiMap.load('.').then(d=>{D=d;init()}).catch(e=>{$('#status').textContent='Could not load the map: '+e.message});
 function init(){
   D.lc=D.t.map(t=>t.toLowerCase());
+  routes(D,select);
   V=new WikiMap.View($('#can'),D,{
     alpha:i=>COM!=null?(D.comm[i]===COM?1:.12):SEL!=null?(NB&&NB.has(i)||i===SEL?1:.15):1,
     overlay:(ctx,v)=>{
